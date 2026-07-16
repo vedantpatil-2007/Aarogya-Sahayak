@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Health Workers Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  background: linear-gradient(135deg,#e0f7fa,#f0f4ff);
+  overflow-x: hidden;
+  padding: 40px 20px;
+  position: relative;
+}
+
+/* Floating shapes */
+.shape { position:absolute; border-radius:50%; opacity:0.1; animation: float 6s ease-in-out infinite alternate; z-index:0; }
+.shape1 { width:350px; height:350px; background:#27ae60; top:-80px; left:-60px; animation-duration:7s;}
+.shape2 { width:280px; height:280px; background:#2980b9; bottom:-70px; right:-50px; animation-duration:8s;}
+.shape3 { width:180px; height:180px; background:#8e44ad; top:180px; right:-90px; animation-duration:6s;}
+@keyframes float { 0%{transform:translateY(0);} 100%{transform:translateY(25px);} }
+
+/* Language selector */
+.lang-selector { display:flex; justify-content:flex-end; gap:10px; margin-bottom:20px; align-items:center; position:relative; z-index:1; }
+.lang-selector img { width:30px; cursor:pointer; transition: transform 0.3s; }
+.lang-selector img:hover { transform:scale(1.3) rotate(5deg); }
+
+/* Header */
+.container { max-width:1200px; margin:auto; position:relative; z-index:1; }
+h2 { font-size:38px; text-align:center; margin-bottom:10px; background:linear-gradient(90deg,#27ae60,#2980b9); -webkit-background-clip:text; -webkit-text-fill-color:transparent; transition:all 0.5s; }
+p.description { text-align:center; color:#555; margin-bottom:40px; font-size:18px; }
+
+/* Search input */
+#search { width:100%; max-width:400px; margin: 0 auto 30px auto; padding:10px 15px; border-radius:12px; border:1px solid #ccc; display:block; font-size:16px; }
+
+/* Grid */
+.worker-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:30px; }
+
+/* Cards */
+.card {
+  border-radius:25px;
+  padding:25px;
+  position:relative;
+  transform:translateY(20px);
+  opacity:0;
+  animation: fadeInUp 0.6s forwards;
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border:1px solid rgba(255,255,255,0.3);
+  box-shadow:0 10px 20px rgba(0,0,0,0.15);
+  transition: transform 0.5s, box-shadow 0.5s;
+}
+.back-btn {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  background: linear-gradient(90deg, #3b82f6, #06b6d4);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  transition: 0.3s;
+  z-index: 2;
+}
+
+.back-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+.card:hover { transform:translateY(-10px) scale(1.05) rotateX(3deg); box-shadow:0 25px 35px rgba(0,0,0,0.25); }
+
+/* Fade animation */
+@keyframes fadeInUp { to { opacity:1; transform:translateY(0); } }
+
+/* Card header */
+.card-header { display:flex; align-items:center; gap:15px; position:relative; }
+.card-header img { width:70px; height:70px; border-radius:50%; object-fit:cover; border:3px solid #fff; transition: transform 0.3s, box-shadow 0.3s; }
+.card-header img:hover { transform:scale(1.15); box-shadow:0 10px 20px rgba(0,0,0,0.35); }
+.card-header h3 { margin:0; font-size:20px; font-weight:700; }
+.card-header p { margin:0; font-size:14px; color:#333; }
+
+/* Rating */
+.rating { position:absolute; top:10px; right:10px; font-weight:bold; padding:5px 10px; border-radius:12px; background:#f39c12; color:#fff; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1);}50%{transform:scale(1.15);} }
+
+/* Specializations with image icons */
+.specializations { display:flex; flex-wrap:wrap; gap:10px; margin:8px 0; }
+.tag { padding:6px 10px; border-radius:20px; font-size:13px; font-weight:500; display:flex; align-items:center; gap:5px; background:#2980b9; color:#fff; transition: transform 0.3s; }
+.tag img { width:16px; height:16px; border-radius:3px; }
+.tag:hover { transform:scale(1.1) rotate(-3deg); }
+
+/* Timing */
+p.timing { font-size:14px; display:flex; align-items:center; gap:5px; color:#555; }
+
+/* Buttons */
+.actions { display:flex; gap:12px; margin-top:15px; }
+.btn { flex:1; text-align:center; padding:12px; border-radius:12px; font-size:14px; font-weight:bold; cursor:pointer; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:5px; background:#27ae60; color:#fff; transition: transform 0.3s, box-shadow 0.3s; }
+.btn:hover { transform:translateY(-3px) scale(1.05); box-shadow:0 5px 15px rgba(0,0,0,0.3); }
+
+/* Card animation delays */
+.card:nth-child(1){ animation-delay:0.2s; }
+.card:nth-child(2){ animation-delay:0.4s; }
+.card:nth-child(3){ animation-delay:0.6s; }
+
+/* Heartbeat animation */
+.heartbeat { position:absolute; top:50%; left:50%; width:200px; height:200px; margin:-100px 0 0 -100px; z-index:0; opacity:0.05; }
+.heartbeat path { fill:none; stroke:red; stroke-width:4; stroke-linecap:round; animation:beat 1.5s infinite; }
+@keyframes beat { 0%,100%{stroke-dasharray:100;stroke-dashoffset:100;}50%{stroke-dashoffset:0;} }
+</style>
+</head>
+<body>
+
+<div class="shape shape1"></div>
+<div class="shape shape2"></div>
+<div class="shape shape3"></div>
+
+<svg class="heartbeat" viewBox="0 0 100 100">
+  <path d="M0,50 L20,50 L25,30 L35,70 L45,50 L55,60 L65,40 L75,50 L100,50"></path>
+</svg>
+
+<div class="lang-selector">
+  <span>Select Language:</span>
+  <img src="https://flagcdn.com/w20/gb.png" alt="English" data-lang="en">
+  <img src="https://flagcdn.com/w20/in.png" alt="Hindi" data-lang="hi">
+</div>
+
+<div class="container">
+    <a href="patient.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+
+  <h2 id="title">Health Workers</h2>
+  <p class="description" id="description">Connect with trained health workers in your area. They can help with your health concerns and provide guidance.</p>
+
+  <input type="text" id="search" placeholder="Search worker or specialization...">
+
+  <div class="worker-grid" id="worker-grid"></div>
+</div>
+
+<script>
+const translations = {
+  en: {
+    title:"Health Workers",
+    description:"Connect with trained health workers in your area. They can help with your health concerns and provide guidance.",
+    workers:[
+      {name:"Kriti Sanon", role:"ASHA Worker <br> 📍 mumbai", rating:"⭐ 4.8", img:"https://randomuser.me/api/portraits/women/44.jpg", tags:[
+        {name:"Diabetes", icon:"https://img.icons8.com/color/48/000000/sugar.png"},
+        {name:"Hypertension", icon:"https://img.icons8.com/color/48/000000/heart-with-pulse.png"},
+        {name:"Women's Health", icon:"https://img.icons8.com/color/48/000000/female.png"}
+      ], timing:"⏰ 9 AM - 6 PM"},
+      {name:"Ram Prasad", role:"Community Health Worker <br> 📍 Punjab", rating:"⭐ 4.6", img:"https://randomuser.me/api/portraits/men/35.jpg", tags:[
+        {name:"Elder Care", icon:"https://img.icons8.com/color/48/000000/elderly.png"},
+        {name:"Medicine Management", icon:"https://img.icons8.com/color/48/000000/pill.png"}
+      ], timing:"⏰ Available 6 days/week"},
+      {name:"kalpana chawla", role:"ANM Worker <br> 📍 Delhi", rating:"⭐ 4.9", img:"https://randomuser.me/api/portraits/women/65.jpg", tags:[
+        {name:"Child Health", icon:"https://img.icons8.com/color/48/000000/baby.png"},
+        {name:"Vaccination", icon:"https://img.icons8.com/color/48/000000/syringe.png"}
+      ], timing:"⏰ 10 AM - 5 PM"}
+    ],
+    btnCall:"📞 Call", btnMessage:"💬 Message", btnMeet:"📅 Meet"
+  },
+  hi: {
+    title:"स्वास्थ्य कार्यकर्ता",
+    description:"अपने क्षेत्र में प्रशिक्षित स्वास्थ्य कार्यकर्ताओं से जुड़ें। वे आपकी स्वास्थ्य समस्याओं में मदद और मार्गदर्शन प्रदान कर सकते हैं।",
+    workers:[
+      {name:"कृति सेनन", role:"ASHA Worker <br> 📍 मुंबई", rating:"⭐ 4.8", img:"https://randomuser.me/api/portraits/women/44.jpg", tags:[
+        {name:"मधुमेह", icon:"https://img.icons8.com/color/48/000000/sugar.png"},
+        {name:"उच्च रक्तचाप", icon:"https://img.icons8.com/color/48/000000/heart-with-pulse.png"},
+        {name:"महिला स्वास्थ्य", icon:"https://img.icons8.com/color/48/000000/female.png"}
+      ], timing:"⏰ सुबह 9 बजे - शाम 6 बजे"},
+      {name:"राम प्रसाद", role:"सामुदायिक स्वास्थ्य कार्यकर्ता <br> 📍 पंजाब", rating:"⭐ 4.6", img:"https://randomuser.me/api/portraits/men/35.jpg", tags:[
+        {name:"बुजुर्ग देखभाल", icon:"https://img.icons8.com/color/48/000000/elderly.png"},
+        {name:"दवा प्रबंधन", icon:"https://img.icons8.com/color/48/000000/pill.png"}
+      ], timing:"⏰ सप्ताह में 6 दिन उपलब्ध"},
+      {name:"कल्पना चावला", role:"ANM Worker <br> 📍 दिल्ली", rating:"⭐ 4.9", img:"https://randomuser.me/api/portraits/women/65.jpg", tags:[
+        {name:"बाल स्वास्थ्य", icon:"https://img.icons8.com/color/48/000000/baby.png"},
+        {name:"टीकाकरण", icon:"https://img.icons8.com/color/48/000000/syringe.png"}
+      ], timing:"⏰ सुबह 10 बजे - शाम 5 बजे"}
+    ],
+    btnCall:"📞 कॉल", btnMessage:"💬 संदेश", btnMeet:"📅 मिलें"
+}
+};
+
+let currentLang = 'en';
+const grid = document.getElementById('worker-grid');
+const searchInput = document.getElementById('search');
+
+function renderWorkers(lang,filter=""){
+  grid.innerHTML = '';
+  translations[lang].workers
+    .filter(worker => 
+      worker.name.toLowerCase().includes(filter.toLowerCase()) || 
+      worker.tags.some(tag => tag.name.toLowerCase().includes(filter.toLowerCase()))
+    )
+    .forEach((worker,index)=>{
+    const card = document.createElement('div'); 
+    card.className=`card worker-${index+1}`;
+    card.innerHTML=`
+      <div class="rating">${worker.rating}</div>
+      <div class="card-header">
+        <img src="${worker.img}" alt="${worker.name}">
+        <div>
+          <h3>${worker.name}</h3>
+          <p>${worker.role}</p>
+        </div>
+      </div>
+      <div>
+        <strong>Specializations:</strong>
+        <div class="specializations">
+          ${worker.tags.map(tag=>`<span class="tag"><img src="${tag.icon}" alt="${tag.name}"/>${tag.name}</span>`).join('')}
+        </div>
+        <p class="timing">${worker.timing}</p>
+      </div>
+      <div class="actions">
+        <a href="#" class="btn btn-call">${translations[lang].btnCall}</a>
+        <a href="#" class="btn btn-message">${translations[lang].btnMessage}</a>
+        <a href="#" class="btn btn-meet">${translations[lang].btnMeet}</a>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  document.getElementById('title').innerHTML = translations[lang].title;
+  document.getElementById('description').innerHTML = translations[lang].description;
+}
+
+// Initial render
+renderWorkers(currentLang);
+
+// Language switch
+document.querySelectorAll('.lang-selector img').forEach(flag=>{
+  flag.addEventListener('click',()=>{
+    currentLang = flag.dataset.lang;
+    renderWorkers(currentLang,searchInput.value);
+  });
+});
+
+// Live search
+searchInput.addEventListener('input', ()=>{
+  renderWorkers(currentLang, searchInput.value);
+});
+</script>
+</body>
+</html>

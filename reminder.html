@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aarogya Sahayak - Reminders</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+<script src="https://kit.fontawesome.com/5a6a6d56b9.js" crossorigin="anonymous"></script>
+<style>
+/* Root & theme */
+:root {
+  --bg-color: #f8f9fa;
+  --text-color: #111;
+  --card-bg: rgba(255, 255, 255, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --primary-gradient: linear-gradient(135deg,#3ecf8e,#2d9a5b);
+  --secondary-gradient: linear-gradient(90deg,#3b82f6,#06b6d4);
+}
+body.dark {
+  --bg-color: #121212;
+  --text-color: #f1f1f1;
+  --card-bg: rgba(30,30,30,0.6);
+  --glass-border: rgba(255,255,255,0.1);
+}
+
+body {
+  margin:0; font-family:"Poppins",sans-serif;
+  background: var(--bg-color); color: var(--text-color);
+  transition: all 0.5s ease;
+}
+
+/* Sidebar */
+.sidebar { position: fixed; top:0; left:0; width:220px; height:100%; backdrop-filter:blur(15px); background:var(--card-bg); border-right:1px solid var(--glass-border); padding-top:20px; }
+.sidebar h2 { text-align:center; font-size:20px; margin-bottom:30px; color:#2d9a5b; }
+.sidebar a { display:flex; align-items:center; gap:10px; padding:15px 20px; margin:5px 10px; border-radius:12px; text-decoration:none; font-size:16px; font-weight:600; color:var(--text-color); transition:0.4s; }
+.sidebar a i { font-size:18px; }
+.sidebar a:hover, .sidebar a.active { background: var(--secondary-gradient); color:white; transform:translateX(5px); }
+
+/* Main content */
+.main { margin-left:240px; padding:20px; }
+
+/* Header */
+.header { display:flex; justify-content:space-between; align-items:center; }
+.header .user-info { text-align:right; }
+.header .user-info button { margin-top:5px; padding:5px 12px; border:none; border-radius:8px; cursor:pointer; background: var(--primary-gradient); color:white; transition:0.3s; }
+.header .user-info button:hover { transform: scale(1.05); }
+
+/* Page title */
+.main h1 { margin-bottom:20px; font-size:2rem; color: var(--secondary-gradient); }
+
+/* Reminder form */
+.reminder-form { display:flex; flex-wrap:wrap; gap:15px; margin-bottom:30px; background: var(--card-bg); padding:20px; border-radius:20px; backdrop-filter:blur(15px); border:1px solid var(--glass-border); box-shadow:0 10px 30px rgba(0,0,0,0.1); }
+.reminder-form input, .reminder-form select { flex:1 1 120px; padding:12px; border-radius:12px; border:1px solid #ccc; font-size:16px; transition:0.3s; }
+.reminder-form input:focus, .reminder-form select:focus { outline:none; border-color:var(--secondary-gradient); box-shadow:0 0 10px rgba(59,130,246,0.3); }
+.reminder-form button { padding:12px 25px; border:none; border-radius:12px; background: var(--primary-gradient); color:white; cursor:pointer; font-weight:600; transition:0.3s; }
+.reminder-form button:hover { transform:scale(1.05); box-shadow:0 0 20px rgba(46,204,113,0.5); }
+
+/* Reminder cards */
+.reminder-card {
+  background: var(--card-bg); border-radius:20px; padding:20px;
+  margin-bottom:15px; backdrop-filter:blur(15px); border:1px solid var(--glass-border);
+  box-shadow:0 8px 25px rgba(0,0,0,0.15); display:flex; justify-content:space-between; align-items:center;
+  transition:0.4s;
+}
+.reminder-card:hover { transform: translateY(-5px); box-shadow:0 12px 30px rgba(0,0,0,0.25); }
+.reminder-card span { font-weight:600; font-size:16px; }
+.reminder-card button { background:#e74c3c; color:white; border:none; padding:7px 15px; border-radius:10px; cursor:pointer; transition:0.3s; }
+.reminder-card button:hover { transform: scale(1.1); box-shadow:0 0 15px rgba(231,76,60,0.5); }
+
+/* Audio hidden */
+audio { display:none; }
+
+/* Stop button */
+#stopAlarm {
+  display:none;
+  margin-top:10px;
+  padding:10px 20px;
+  border:none;
+  border-radius:12px;
+  background:#e74c3c;
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.3s;
+}
+#stopAlarm:hover { transform:scale(1.05); box-shadow:0 0 15px rgba(231,76,60,0.5); }
+</style>
+
+</head>
+<body>
+<div class="sidebar">
+  <h2>Aarogya Sahayak</h2>
+  <a href="patient.html"><i class="fas fa-heart"></i> Dashboard</a>
+  <a href="logvitals.html"><i class="fas fa-calendar"></i> Log Vitals</a>
+  <a href="workers.html"><i class="fas fa-user-friends"></i> Health Workers</a>
+  <a href="reminders.html" class="active"><i class="fas fa-bell"></i> Reminders</a>
+  <a href="healthfeed.html"><i class="fas fa-book-open"></i> Health Feed</a>
+</div>
+
+<div class="main">
+  <div class="header">
+    <div></div>
+    <div class="user-info">
+      <p>Village: Sundarpur, District: Bihar</p>
+      <span>Ram Kumar</span><br>
+      <button onclick="toggleTheme()">Theme</button>
+      <select id="languageSelect" onchange="changeLanguage(this.value)">
+        <option value="en">English</option>
+        <option value="hi">हिंदी</option>
+        <option value="mr">मराठी</option>
+        <option value="kn">ಕನ್ನಡ</option>
+      </select>
+    </div>
+  </div>
+
+  <h1 style="margin-top:20px;">💊 Medicine Reminders</h1>
+
+  <form class="reminder-form" onsubmit="addReminder(event)">
+    <input type="text" id="reminderText" placeholder="Medicine name or note" required>
+    <input type="number" id="reminderHour" min="1" max="12" placeholder="Hour" required>
+    <input type="number" id="reminderMinute" min="0" max="59" placeholder="Minute" required>
+    <select id="reminderAMPM" required>
+      <option value="AM">AM</option>
+      <option value="PM">PM</option>
+    </select>
+    <button type="submit">Add Reminder</button>
+  </form>
+
+  <div id="reminderList"></div>
+
+  <button id="stopAlarm" onclick="stopSound()">Stop Alarm</button>
+
+  <!-- Alarm sound (looping) -->
+  <audio id="reminderSound" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" preload="auto" loop></audio>
+</div>
+
+<script>
+let reminders = [];
+let triggeredReminders = new Set();
+
+function toggleTheme() { document.body.classList.toggle("dark"); }
+
+function addReminder(e){
+  e.preventDefault();
+  let text = document.getElementById('reminderText').value;
+  let hour = parseInt(document.getElementById('reminderHour').value);
+  let minute = parseInt(document.getElementById('reminderMinute').value);
+  let ampm = document.getElementById('reminderAMPM').value;
+  if(ampm==="PM" && hour<12) hour+=12;
+  if(ampm==="AM" && hour===12) hour=0;
+  reminders.push({text,hour,minute});
+  renderReminders();
+  e.target.reset();
+}
+
+function renderReminders(){
+  const list = document.getElementById('reminderList');
+  list.innerHTML = '';
+  reminders.forEach((r,i)=>{
+    const hour12 = (r.hour%12||12);
+    const ampm = r.hour>=12?"PM":"AM";
+    const card = document.createElement('div');
+    card.className = 'reminder-card';
+    card.innerHTML = `<span>${r.text} at ${("0"+hour12).slice(-2)}:${("0"+r.minute).slice(-2)} ${ampm}</span>
+                      <button onclick="deleteReminder(${i})">Delete</button>`;
+    list.appendChild(card);
+  });
+}
+
+function deleteReminder(index){ reminders.splice(index,1); renderReminders(); }
+
+setInterval(()=>{
+  const now = new Date();
+  reminders.forEach(r=>{
+    const key = `${r.hour}-${r.minute}-${r.text}`;
+    if(r.hour===now.getHours() && r.minute===now.getMinutes() && !triggeredReminders.has(key)){
+      notifyUser(r.text);
+      triggeredReminders.add(key);
+    }
+    if(r.hour!==now.getHours() || r.minute!==now.getMinutes()){
+      triggeredReminders.delete(key);
+    }
+  });
+},5000);
+
+function notifyUser(msg){
+  const sound = document.getElementById('reminderSound');
+  sound.currentTime = 0;
+  sound.play().catch(err=>console.log("Sound blocked:",err));
+  document.getElementById('stopAlarm').style.display = "inline-block";
+
+  if(Notification.permission==="granted"){
+    new Notification("💊 Medicine Reminder",{body:msg,icon:"https://img.icons8.com/color/96/000000/pill.png"});
+  } else { alert("💊 Reminder: "+msg); }
+}
+
+function stopSound(){
+  const sound = document.getElementById('reminderSound');
+  sound.pause();
+  sound.currentTime = 0;
+  document.getElementById('stopAlarm').style.display = "none";
+}
+
+if(Notification.permission!=="granted"){ Notification.requestPermission(); }
+
+function changeLanguage(lang){ /* Add translations if needed */ }
+</script>
+</body>
+</html>

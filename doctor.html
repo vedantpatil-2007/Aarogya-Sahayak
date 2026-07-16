@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aarogya Sahayak - Doctors & Patients</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://kit.fontawesome.com/5a6a6d56b9.js" crossorigin="anonymous"></script>
+<style>
+/* --- your original CSS kept same --- */
+:root {
+    --primary:#2d9a5b; --secondary:#27ae60; --accent:#2980b9;
+    --bg:#f8f9fa; --card:#fff; --text:#333;
+    --dark-bg:#121212; --dark-card:#1f1f1f; --dark-text:#eee;
+    --transition:0.4s;
+}
+body {margin:0;font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);transition:all var(--transition);}
+body.dark{background:var(--dark-bg);color:var(--dark-text);}
+.sidebar {position:fixed;top:0;left:0;width:200px;height:100%;background:var(--card);border-right:1px solid #ddd;display:flex;flex-direction:column;padding-top:30px;transition:all var(--transition);}
+body.dark .sidebar{background:var(--dark-card);}
+.sidebar button{background:none;border:none;text-align:left;padding:15px 20px;font-size:16px;cursor:pointer;display:flex;align-items:center;gap:12px;border-radius:12px;margin:5px 10px;transition:all var(--transition);}
+.sidebar button.active,.sidebar button:hover{background:var(--primary);color:#fff;}
+.main{margin-left:220px;padding:25px;transition:all var(--transition);}
+.panel{border-radius:18px;padding:25px;margin-bottom:25px;box-shadow:0 4px 20px rgba(0,0,0,0.1);transition:all var(--transition);background:var(--card);}
+body.dark .panel{background:var(--dark-card);}
+.patient-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:25px;}
+.patient-card{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 8px 25px rgba(0,0,0,0.1);position:relative;transition:all 0.3s;overflow:hidden;}
+body.dark .patient-card{background:var(--dark-card);}
+.patient-card:hover{transform:translateY(-10px) scale(1.05);box-shadow:0 15px 30px rgba(0,0,0,0.25);}
+.patient-card h3{margin:0 0 8px 0;font-size:20px;}
+.patient-card .status{position:absolute;top:15px;right:15px;padding:5px 12px;border-radius:12px;font-weight:600;color:#fff;}
+.patient-card .status.active{background:var(--primary);}
+.patient-card .status.inactive{background:#e74c3c;}
+.patient-card .info{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.patient-card .info div{flex:1 1 45%;}
+.patient-card .card-actions{margin-top:15px;display:flex;gap:10px;}
+.patient-card .card-actions button{flex:1;padding:6px 10px;border:none;border-radius:12px;cursor:pointer;font-weight:500;background:var(--secondary);color:#fff;transition:all 0.3s;}
+.patient-card .card-actions button:hover{background:var(--accent);}
+.search-highlight{background:yellow;color:#000;border-radius:4px;padding:0 2px;}
+.header-inner{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;}
+.header-inner h2{margin:0;font-size:28px;color:var(--primary);}
+.header-inner input{padding:8px 15px;border-radius:12px;border:1px solid #ccc;width:300px;transition:all 0.3s;}
+.header-inner input:focus{border-color:var(--primary);outline:none;}
+.filter-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;flex-wrap:wrap;gap:10px;}
+.filter-bar select{padding:8px 15px;border-radius:12px;border:1px solid #ccc;cursor:pointer;transition:all 0.3s;}
+.filter-bar select:focus{border-color:var(--primary);outline:none;}
+.action-buttons button{margin-left:10px;padding:8px 15px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-weight:500;cursor:pointer;transition:all 0.3s;}
+.action-buttons button:hover{background:var(--primary);transform:scale(1.05);}
+.fade-in{opacity:0;transform:translateY(20px);animation:fadeInUp 0.6s forwards;}
+@keyframes fadeInUp{to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+    <button class="active" onclick="showSection('doctor', this)"><i class="fas fa-user-md"></i> <span id="doctorBtn">Doctor</span></button>
+    <button onclick="showSection('patients', this)"><i class="fas fa-users"></i> <span id="patientsBtn">Patients</span></button>
+    <button onclick="toggleTheme()"><i class="fas fa-adjust"></i> Toggle Theme</button>
+    <select id="languageSelector" onchange="changeLanguage()" style="margin:15px; padding:5px; border-radius:8px;">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="mr">मराठी</option>
+        <option value="gu">ગુજરાતી</option>
+        <option value="ta">தமிழ்</option>
+    </select>
+</div>
+
+<div class="main">
+    <!-- Doctor Section -->
+    <div id="doctor">
+        <div class="panel">
+            <h2 id="doctorTitle">Doctor Details</h2>
+            <p><strong id="doctorNameLabel">Name:</strong> <span id="doctorNameText">Dr. Anil Sharma</span></p>
+            <p><strong id="hospitalLabel">Hospital:</strong> <span id="hospitalText">Sunrise Health</span></p>
+            <p><strong id="districtLabel">District:</strong> <span id="districtText">Patna</span></p>
+            <p><strong id="specialtyLabel">Specialty:</strong> <span id="specialtyText">General Medicine</span></p>
+        </div>
+        <div class="panel">
+            <h3 id="appointmentsTitle">Upcoming Appointments</h3>
+            <ul id="appointmentsList"></ul>
+        </div>
+        <div class="panel">
+            <h3 id="notificationsTitle">Notifications</h3>
+            <ul id="notificationsList"></ul>
+        </div>
+    </div>
+
+    <!-- Patients Section -->
+    <div id="patients" style="display:none;">
+        <div class="header-inner">
+            <h2 id="viewPatientsTitle">View Patients</h2>
+            <input type="text" id="searchInput" placeholder="Search by name, disease...">
+        </div>
+        <div class="filter-bar">
+            <div>
+                <select id="statusFilter">
+                    <option value="all">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+                <select id="sortFilter">
+                    <option value="name">Sort by Name</option>
+                    <option value="age">Sort by Age</option>
+                </select>
+            </div>
+            <div class="action-buttons">
+                <button id="refreshBtn" onclick="renderPatients()">Refresh List</button>
+                <button id="exportBtn" onclick="exportPatients()">Export Data</button>
+                <button id="addNoteBtn" onclick="alert('Select a patient to add a note.')">Add Note</button>
+                <button id="filterCriticalBtn" onclick="filterCritical()">Filter Critical</button>
+            </div>
+        </div>
+        <div id="patientGrid" class="patient-grid"></div>
+    </div>
+</div>
+
+<script>
+// Sidebar functions
+function showSection(section, button){
+    document.getElementById('doctor').style.display='none';
+    document.getElementById('patients').style.display='none';
+    document.getElementById(section).style.display='block';
+    document.querySelectorAll('.sidebar button').forEach(btn=>btn.classList.remove('active'));
+    button.classList.add('active');
+}
+function toggleTheme(){document.body.classList.toggle('dark');}
+
+// Language Data with doctor info added
+const langData = {
+    en:{
+        doctorBtn:"Doctor", patientsBtn:"Patients",
+        doctorTitle:"Doctor Details", doctorNameLabel:"Name:", hospitalLabel:"Hospital:", districtLabel:"District:", specialtyLabel:"Specialty:",
+        doctorNameText:"Dr. Anil Sharma", hospitalText:"Sunrise Health", districtText:"Patna", specialtyText:"General Medicine",
+        appointmentsTitle:"Upcoming Appointments", notificationsTitle:"Notifications",
+        viewPatientsTitle:"View Patients", searchPlaceholder:"Search by name, disease...",
+        statusAll:"All Status", statusActive:"Active", statusInactive:"Inactive",
+        sortName:"Sort by Name", sortAge:"Sort by Age",
+        refreshBtn:"Refresh List", exportBtn:"Export Data", addNoteBtn:"Add Note", filterCriticalBtn:"Filter Critical",
+        appointmentsList:[
+            "Patient: Rajesh Kumar | Date: 22 Sep | Time: 10:00 AM",
+            "Patient: Meena Sharma | Date: 22 Sep | Time: 11:30 AM"
+        ],
+        notificationsList:[
+            "New patient registered: Ananya Singh",
+            "Lab report ready: Patient Rohan Mehta"
+        ]
+    },
+    hi:{
+        doctorBtn:"डॉक्टर", patientsBtn:"रोगी",
+        doctorTitle:"डॉक्टर विवरण", doctorNameLabel:"नाम:", hospitalLabel:"अस्पताल:", districtLabel:"जिला:", specialtyLabel:"विशेषज्ञता:",
+        doctorNameText:"डा. अनिल शर्मा", hospitalText:"सनराइज हेल्थ", districtText:"पटना", specialtyText:"सामान्य चिकित्सा",
+        appointmentsTitle:"आगामी अपॉइंटमेंट्स", notificationsTitle:"सूचनाएँ",
+        viewPatientsTitle:"रोगी देखें", searchPlaceholder:"नाम या रोग से खोजें...",
+        statusAll:"सभी स्थिति", statusActive:"सक्रिय", statusInactive:"निष्क्रिय",
+        sortName:"नाम से छांटें", sortAge:"आयु से छांटें",
+        refreshBtn:"सूची ताज़ा करें", exportBtn:"डेटा निर्यात करें", addNoteBtn:"नोट जोड़ें", filterCriticalBtn:"महत्वपूर्ण फ़िल्टर",
+        appointmentsList:[
+            "रोगी: राजेश कुमार | दिनांक: 22 सितम्बर | समय: 10:00 AM",
+            "रोगी: मीना शर्मा | दिनांक: 22 सितम्बर | समय: 11:30 AM"
+        ],
+        notificationsList:[
+            "नया रोगी पंजीकृत: अनन्या सिंह",
+            "लैब रिपोर्ट तैयार: रोगी रोहन मेहता"
+        ]
+    },
+    mr:{
+        doctorBtn:"डॉक्टर", patientsBtn:"रुग्ण",
+        doctorTitle:"डॉक्टर तपशील", doctorNameLabel:"नाव:", hospitalLabel:"रुग्णालय:", districtLabel:"जिल्हा:", specialtyLabel:"विशेषज्ञता:",
+        doctorNameText:"डा. अनिल शर्मा", hospitalText:"सनराईज हेल्थ", districtText:"पटना", specialtyText:"सामान्य औषधोपचार",
+        appointmentsTitle:"आगामी अपॉइंटमेंट्स", notificationsTitle:"सूचना",
+        viewPatientsTitle:"रुग्ण पहा", searchPlaceholder:"नाव किंवा आजाराने शोधा...",
+        statusAll:"सर्व स्थिती", statusActive:"सक्रिय", statusInactive:"निष्क्रिय",
+        sortName:"नावानुसार क्रमवारी", sortAge:"वयानुसार क्रमवारी",
+        refreshBtn:"यादी ताजीत करा", exportBtn:"डेटा निर्यात करा", addNoteBtn:"टीप जोडा", filterCriticalBtn:"महत्त्वाचे फिल्टर",
+        appointmentsList:[
+            "रुग्ण: राजेश कुमार | दिनांक: 22 सप्टें | वेळ: 10:00 AM",
+            "रुग्ण: मीना शर्मा | दिनांक: 22 सप्टें | वेळ: 11:30 AM"
+        ],
+        notificationsList:[
+            "नवीन रुग्ण नोंदणी: अनन्या सिंह",
+            "लॅब अहवाल तयार: रुग्ण रोहन मेहता"
+        ]
+    },
+    gu:{
+        doctorBtn:"ડોકટર", patientsBtn:"રોગીઓ",
+        doctorTitle:"ડોકટર વિગત", doctorNameLabel:"નામ:", hospitalLabel:"હોસ્પિટલ:", districtLabel:"જિલ્લો:", specialtyLabel:"વિશેષતા:",
+        doctorNameText:"ડૉ. અનિલ શર્મા", hospitalText:"સનરાઇઝ હેલ્થ", districtText:"પટના", specialtyText:"જનરલ મેડિસિન",
+        appointmentsTitle:"આગામી ملاقات", notificationsTitle:"સૂચનાઓ",
+        viewPatientsTitle:"રોગીઓ જુઓ", searchPlaceholder:"નામ અથવા રોગ દ્વારા શોધો...",
+        statusAll:"બધા સ્થિતિ", statusActive:"સક્રિય", statusInactive:"નિષ્ક્રિય",
+        sortName:"નામ પ્રમાણે વર્ગીકરણ", sortAge:"વય પ્રમાણે વર્ગીકરણ",
+        refreshBtn:"યાદી તાજી કરો", exportBtn:"ડેટા નિકાસ કરો", addNoteBtn:"નોંધ ઉમેરો", filterCriticalBtn:"મહત્વપૂર્ણ ફિલ્ટર",
+        appointmentsList:[
+            "રોગી: રાજેશ કુમાર | તારીખ: 22 સપ્ટે | સમય: 10:00 AM",
+            "રોગી: મીના શર્મા | તારીખ: 22 સપ્ટે | સમય: 11:30 AM"
+        ],
+        notificationsList:[
+            "નવો દર્દી નોંધાયેલ: અનન્યા સિંહ",
+            "લેબ રિપોર્ટ તૈયાર: દર્દી રોહન મહેતા"
+        ]
+    },
+    ta:{
+        doctorBtn:"மருத்துவர்", patientsBtn:"ரோகிகள்",
+        doctorTitle:"மருத்துவர் விவரம்", doctorNameLabel:"பெயர்:", hospitalLabel:"மருத்துவமனை:", districtLabel:"மாவட்டம்:", specialtyLabel:"துறை:",
+        doctorNameText:"டாக்டர். அனில் ஷர்மா", hospitalText:"சன்ரைஸ் ஹெல்த்", districtText:"பட்னா", specialtyText:"பொது மருத்துவம்",
+        appointmentsTitle:"வரவிருக்கும் நியமனங்கள்", notificationsTitle:"அறிவிப்புகள்",
+        viewPatientsTitle:"ரோகிகளைப் பார்வையிடவும்", searchPlaceholder:"பெயர் அல்லது நோய் மூலம் தேடு...",
+        statusAll:"அனைத்து நிலைகள்", statusActive:"செயலில்", statusInactive:"செயலற்றது",
+        sortName:"பெயரால் வரிசைப்படுத்து", sortAge:"வயதினால் வரிசைப்படுத்து",
+        refreshBtn:"பட்டியலை புதுப்பிக்கவும்", exportBtn:"தரவை ஏற்றுமதி செய்யவும்", addNoteBtn:"குறிப்பைச் சேர்க்கவும்", filterCriticalBtn:"முக்கியமாக வடிகட்டவும்",
+        appointmentsList:[
+            "ரோகி: ராஜேஷ் குமார் | தேதி: 22 செப் | நேரம்: 10:00 AM",
+            "ரோகி: மீனா ஷர்மா | தேதி: 22 செப் | நேரம்: 11:30 AM"
+        ],
+        notificationsList:[
+            "புதிய நோயாளி பதிவு செய்யப்பட்டது: அனன்யா சிங்",
+            "லேப் அறிக்கை தயார்: நோயாளி ரோகன் மெத்தா"
+        ]
+    }
+};
+
+// Patients Data per language (same as your code)
+const patientsData = { /* unchanged */ 
+    en:[{name:"Rajesh Kumar",age:28,disease:"Diabetes",status:"active"},
+        {name:"Meena Sharma",age:35,disease:"Hypertension",status:"inactive"},
+        {name:"Suresh Patel",age:42,disease:"Heart Disease",status:"active"},
+        {name:"Ananya Singh",age:25,disease:"Asthma",status:"active"},
+        {name:"Rohan Mehta",age:50,disease:"Diabetes",status:"inactive"}],
+    hi:[{name:"राजेश कुमार",age:28,disease:"मधुमेह",status:"active"},
+        {name:"मीना शर्मा",age:35,disease:"उच्च रक्तचाप",status:"inactive"},
+        {name:"सुरेश पटेल",age:42,disease:"हृदय रोग",status:"active"},
+        {name:"अनन्या सिंह",age:25,disease:"दमा",status:"active"},
+        {name:"रोहन मेहता",age:50,disease:"मधुमेह",status:"inactive"}],
+    mr:[{name:"राजेश कुमार",age:28,disease:"मधुमेह",status:"active"},
+        {name:"मीना शर्मा",age:35,disease:"उच्च रक्तदाब",status:"inactive"},
+        {name:"सुरेश पटेल",age:42,disease:"हृदयविकार",status:"active"},
+        {name:"अनन्या सिंह",age:25,disease:"दम्याचा रोग",status:"active"},
+        {name:"रोहन मेहता",age:50,disease:"मधुमेह",status:"inactive"}],
+    gu:[{name:"રાજેશ કુમાર",age:28,disease:"ડાયાબિટીસ",status:"active"},
+        {name:"મીના શર્મા",age:35,disease:"ઉચ્ચ રક્તચાપ",status:"inactive"},
+        {name:"સુરેશ પટેલ",age:42,disease:"હૃદયરોગ",status:"active"},
+        {name:"અનન્યા સિંહ",age:25,disease:"આસ્થમા",status:"active"},
+        {name:"રોહન મહેતા",age:50,disease:"ડાયાબિટીસ",status:"inactive"}],
+    ta:[{name:"ராஜேஷ் குமார்",age:28,disease:"சர்க்கரை நோய்",status:"active"},
+        {name:"மீனா ஷர்மா",age:35,disease:"உயர் இரத்த அழுத்தம்",status:"inactive"},
+        {name:"சுரேஷ் பட்டேல்",age:42,disease:"இதய நோய்",status:"active"},
+        {name:"அனன்யா சிங்",age:25,disease:"ஆஸ்துமா",status:"active"},
+        {name:"ரோஹன் மேத்தா",age:50,disease:"சர்க்கரை நோய்",status:"inactive"}]
+};
+
+let patients = patientsData["en"];
+
+// Change Language Function
+function changeLanguage(){
+    const lang = document.getElementById("languageSelector").value;
+    const data = langData[lang];
+
+    // Sidebar
+    document.getElementById("doctorBtn").textContent = data.doctorBtn;
+    document.getElementById("patientsBtn").textContent = data.patientsBtn;
+
+    // Doctor Details
+    document.getElementById("doctorTitle").textContent = data.doctorTitle;
+    document.getElementById("doctorNameLabel").textContent = data.doctorNameLabel;
+    document.getElementById("hospitalLabel").textContent = data.hospitalLabel;
+    document.getElementById("districtLabel").textContent = data.districtLabel;
+    document.getElementById("specialtyLabel").textContent = data.specialtyLabel;
+    document.getElementById("doctorNameText").textContent = data.doctorNameText;
+    document.getElementById("hospitalText").textContent = data.hospitalText;
+    document.getElementById("districtText").textContent = data.districtText;
+    document.getElementById("specialtyText").textContent = data.specialtyText;
+
+    document.getElementById("appointmentsTitle").textContent = data.appointmentsTitle;
+    document.getElementById("notificationsTitle").textContent = data.notificationsTitle;
+
+    // Appointments + Notifications
+    const appList=document.getElementById("appointmentsList");
+    appList.innerHTML=""; data.appointmentsList.forEach(item=>{
+        let li=document.createElement("li"); li.textContent=item; appList.appendChild(li);
+    });
+    const notiList=document.getElementById("notificationsList");
+    notiList.innerHTML=""; data.notificationsList.forEach(item=>{
+        let li=document.createElement("li"); li.textContent=item; notiList.appendChild(li);
+    });
+
+    // Patients section labels
+    document.getElementById("viewPatientsTitle").textContent=data.viewPatientsTitle;
+    document.getElementById("searchInput").placeholder=data.searchPlaceholder;
+    document.getElementById("statusFilter").options[0].text=data.statusAll;
+    document.getElementById("statusFilter").options[1].text=data.statusActive;
+    document.getElementById("statusFilter").options[2].text=data.statusInactive;
+    document.getElementById("sortFilter").options[0].text=data.sortName;
+    document.getElementById("sortFilter").options[1].text=data.sortAge;
+    document.getElementById("refreshBtn").textContent=data.refreshBtn;
+    document.getElementById("exportBtn").textContent=data.exportBtn;
+    document.getElementById("addNoteBtn").textContent=data.addNoteBtn;
+    document.getElementById("filterCriticalBtn").textContent=data.filterCriticalBtn;
+
+    // Patients data update
+    patients = patientsData[lang];
+    renderPatients();
+}
+
+// Patient Functions
+function renderPatients(filterText=document.getElementById("searchInput").value,
+                        statusFilter=document.getElementById("statusFilter").value,
+                        sortBy=document.getElementById("sortFilter").value){
+    const grid=document.getElementById("patientGrid");
+    grid.innerHTML="";
+    let filtered = patients.filter(p=> p.name.toLowerCase().includes(filterText.toLowerCase()) ||
+                                       p.disease.toLowerCase().includes(filterText.toLowerCase()));
+    if(statusFilter!=="all"){filtered = filtered.filter(p=>p.status===statusFilter);}
+    filtered.sort((a,b)=> sortBy==="name"?a.name.localeCompare(b.name):a.age-b.age);
+    filtered.forEach((p,i)=>{
+        const card=document.createElement("div");
+        card.className="patient-card fade-in";
+        card.style.animationDelay=`${i*0.05}s`;
+        card.innerHTML=`
+            <span class="status ${p.status}">${p.status.toUpperCase()}</span>
+            <h3>${highlightText(p.name, filterText)}</h3>
+            <div class="info">
+                <div><strong>Age:</strong> ${p.age}</div>
+                <div><strong>Disease:</strong> ${highlightText(p.disease, filterText)}</div>
+            </div>
+            <div class="card-actions">
+                <button onclick="alert('Viewing profile of ${p.name}')">View</button>
+                <button onclick="alert('Editing ${p.name}')">Edit</button>
+                <button onclick="alert('Messaging ${p.name}')">Message</button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+function highlightText(text, search){ if(!search) return text; const regex=new RegExp(`(${search})`,"gi"); return text.replace(regex,'<span class="search-highlight">$1</span>'); }
+function exportPatients(){ let csv='Name,Age,Disease,Status\n'; patients.forEach(p=>{ csv+=`${p.name},${p.age},${p.disease},${p.status}\n`; }); const blob=new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='patients.csv'; a.click(); URL.revokeObjectURL(url); }
+function filterCritical(){ let critical=patients.filter(p=>p.age>45); if(critical.length===0){alert("No critical patients.");return;} let names=critical.map(p=>p.name).join(", "); alert("Critical Patients: "+names); }
+
+// Events
+document.getElementById("searchInput").addEventListener("input",()=>renderPatients());
+document.getElementById("statusFilter").addEventListener("change",()=>renderPatients());
+document.getElementById("sortFilter").addEventListener("change",()=>renderPatients());
+renderPatients();
+changeLanguage(); // initialize English
+</script>
+</body>
+</html>
